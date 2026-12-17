@@ -55,6 +55,10 @@ function LaunchDarklyClientSharedPrivateFunctions() as Object
 
                             launchDarklyLocalTypeMatch = false
                         end if
+                    else if launchDarklyLocalFlag.value = invalid then
+                        ' The flag has no value, e.g. it is off with no off variation, so the
+                        ' caller gets the fallback.
+                        launchDarklyLocalValue = launchDarklyParamFallback
                     else
                         launchDarklyLocalValue = launchDarklyLocalFlag.value
                     end if
@@ -105,7 +109,7 @@ function LaunchDarklyClientSharedPrivateFunctions() as Object
                     launchDarklyLocalDetails["result"] = launchDarklyLocalValue
                     launchDarklyLocalDetails["reason"] = launchDarklyLocalReason
 
-                    if launchDarklyLocalTypeMatch = true then
+                    if launchDarklyLocalTypeMatch = true AND launchDarklyLocalFlag.variation <> invalid then
                       launchDarklyLocalDetails["variationIndex"] = launchDarklyLocalFlag.variation
                     end if
 
