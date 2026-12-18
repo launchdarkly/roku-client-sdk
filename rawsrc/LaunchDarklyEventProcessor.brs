@@ -51,7 +51,7 @@ function LaunchDarklyEventProcessor(launchDarklyParamConfig as Object, context a
                 launchDarklyLocalEvent.key = launchDarklyParamBundle.flagKey
                 launchDarklyLocalEvent.version = m.getFlagVersion(launchDarklyParamBundle.flag)
                 ' A type mismatch serves the fallback, so no variation was selected.
-                if launchDarklyParamBundle.typeMatch <> false then
+                if launchDarklyParamBundle.typeMatch <> false AND launchDarklyParamBundle.flag.variation <> invalid then
                     launchDarklyLocalEvent.variation = launchDarklyParamBundle.flag.variation
                 end if
                 launchDarklyLocalEvent.value = launchDarklyParamBundle.value
@@ -159,7 +159,7 @@ function LaunchDarklyEventProcessor(launchDarklyParamConfig as Object, context a
 
                 if launchDarklyParamFlag <> invalid AND launchDarklyLocalCounter.count = 0 then
                     launchDarklyLocalCounter.version = m.getFlagVersion(launchDarklyParamFlag)
-                    if launchDarklyParamTypeMatch then
+                    if launchDarklyParamTypeMatch AND launchDarklyParamFlag.variation <> invalid then
                         launchDarklyLocalCounter.variation = launchDarklyParamFlag.variation
                     end if
                 end if
