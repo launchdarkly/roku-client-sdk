@@ -2,6 +2,13 @@
 
 All notable changes to the LaunchDarkly Roku SDK will be documented in this file. This project adheres to [Semantic Versioning](http://semver.org).
 
+## [2.4.5](https://github.com/launchdarkly/roku-client-sdk/compare/2.4.4...2.4.5) (2026-12-18)
+
+
+### Bug Fixes
+
+* Serve the default value when a flag has no value ([#76](https://github.com/launchdarkly/roku-client-sdk/issues/76)) ([be97edb](https://github.com/launchdarkly/roku-client-sdk/commit/be97edb64f2dbd2e8c3347becc29edc5bac99994))
+
 ## [2.4.4](https://github.com/launchdarkly/roku-client-sdk/compare/2.4.3...2.4.4) (2026-12-04)
 
 
