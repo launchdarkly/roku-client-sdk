@@ -265,7 +265,6 @@ function LaunchDarklyUtility() as Object
             launchDarklyParamTransfer.setPort(launchDarklyParamMessagePort)
             launchDarklyParamTransfer.setHeaders(m.addDefaultHeaders(headers, launchDarklyParamConfig))
             launchDarklyParamTransfer.setCertificatesFile("common:/certs/ca-bundle.crt")
-            launchDarklyParamTransfer.initClientCertificates()
         end function,
 
         addDefaultHeaders: function(headers as Object, launchDarklyParamConfig as Object) as Object
