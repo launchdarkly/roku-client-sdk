@@ -767,6 +767,73 @@ function TestCase__Client_CycleDetection_Diamond() as String
     return m.assertEqual(FormatJSON(featureKeys), FormatJSON(["flagD", "flagB", "flagD", "flagC", "flagA"]))
 end function
 
+function TestCase__Client_Prerequisite_OtherTypeKeepsVariation() as String
+    ' flagA is a string flag. Its prerequisite flagP is a boolean flag.
+    ' The type check of stringVariation applies only to flagA.
+    client = makeTestClientInitialized()
+    client.private.store.putAll({
+        flagA: {value: "on", variation: 1, version: 3, trackEvents: true, prerequisites: ["flagP"]},
+        flagP: {value: true, variation: 0, version: 7, trackEvents: true}
+    })
+
+    a = m.assertEqual(client.stringVariation("flagA", "fallback"), "on")
+    if a <> "" then
+        return a
+    end if
+
+    ' A direct evaluation of flagP shares the counter of the prerequisite evaluation.
+    a = m.assertTrue(client.boolVariation("flagP", false))
+    if a <> "" then
+        return a
+    end if
+
+    counterKeys = client.private.eventProcessor.private.summary.lookup("flagP").counters.keys()
+    a = m.assertEqual(FormatJSON(counterKeys), FormatJSON(["7 0"]))
+    if a <> "" then
+        return a
+    end if
+
+    events = client.private.eventProcessor.flush()
+    featureKeys = countFeatureEventsInOrder(events)
+    a = m.assertEqual(FormatJSON(featureKeys), FormatJSON(["flagP", "flagA", "flagP"]))
+    if a <> "" then
+        return a
+    end if
+
+    ' events[0] is the identify event. events[1] is the prerequisite event of flagP.
+    prereqEvent = events[1]
+    prereqEvent.delete("creationDate")
+    a = m.assertEqual(FormatJSON(prereqEvent), FormatJSON({
+        kind: "feature",
+        context: {
+            key: "user-key",
+            kind: "user"
+        },
+        key: "flagP",
+        value: true,
+        variation: 0,
+        default: invalid,
+        version: 7
+    }))
+    if a <> "" then
+        return a
+    end if
+
+    summary = events[events.count() - 1]
+    counters = createObject("roArray", 0, true)
+    counters.push({
+        version: 7,
+        variation: 0,
+        count: 2,
+        value: true
+    })
+
+    return m.assertEqual(FormatJSON(summary.features.flagP), FormatJSON({
+        counters: counters,
+        "contextKinds": ["user"]
+    }))
+end function
+
 function TestSuite__Client() as Object
     this = BaseTestSuite()
 
@@ -800,6 +867,7 @@ function TestSuite__Client() as Object
     this.addTest("TestCase__Client_CycleDetection_TwoCycleEvaluatingB", TestCase__Client_CycleDetection_TwoCycleEvaluatingB)
     this.addTest("TestCase__Client_CycleDetection_ThreeCycle", TestCase__Client_CycleDetection_ThreeCycle)
     this.addTest("TestCase__Client_CycleDetection_Diamond", TestCase__Client_CycleDetection_Diamond)
+    this.addTest("TestCase__Client_Prerequisite_OtherTypeKeepsVariation", TestCase__Client_Prerequisite_OtherTypeKeepsVariation)
 
     return this
 end function

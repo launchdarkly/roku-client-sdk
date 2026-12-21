@@ -86,6 +86,8 @@ function LaunchDarklyClientSharedPrivateFunctions() as Object
 
                     if launchDarklyLocalFlag.prerequisites <> invalid AND launchDarklyLocalFlag.prerequisites.count() > 0 then
                       ' Recurse on prerequisites to emit their evaluation events.
+                      ' A prerequisite evaluation has no type check, because the
+                      ' prerequisite can have a different type from this flag.
                       ' launchDarklyParamVisited tracks the current path so a cyclic
                       ' prerequisite graph terminates instead of recursing without bound.
                       launchDarklyLocalAncestors = launchDarklyParamVisited
@@ -97,7 +99,7 @@ function LaunchDarklyClientSharedPrivateFunctions() as Object
                         if launchDarklyLocalAncestors.doesExist(prereqKey) then
                           ' Cyclic edge: skip descent.
                         else
-                          m.variationDetail(launchDarklyParamStatus, prereqKey, invalid, launchDarklyParamEmbedReason, launchDarklyParamStrong, launchDarklyLocalAncestors)
+                          m.variationDetail(launchDarklyParamStatus, prereqKey, invalid, launchDarklyParamEmbedReason, invalid, launchDarklyLocalAncestors)
                         end if
                       End For
                       launchDarklyLocalAncestors.delete(launchDarklyParamFlagKey)
